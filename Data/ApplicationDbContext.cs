@@ -13,7 +13,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<VenueQuestion> VenueQuestions => Set<VenueQuestion>();
     public DbSet<SpotList> SpotLists => Set<SpotList>();
     public DbSet<PlaceEntry> PlaceEntries => Set<PlaceEntry>();
-
+    public DbSet<Friendship> Friendships => Set<Friendship>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -111,5 +111,23 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany()
             .HasForeignKey(p => p.VenueID)
             .OnDelete(DeleteBehavior.Cascade);
+
+                modelBuilder.Entity<Friendship>().HasKey(f => f.FriendshipID);
+
+        modelBuilder.Entity<Friendship>()
+            .HasIndex(f => new { f.RequesterID, f.AddresseeID })
+            .IsUnique();
+
+        modelBuilder.Entity<Friendship>()
+            .HasOne(f => f.Requester)
+            .WithMany()
+            .HasForeignKey(f => f.RequesterID)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Friendship>()
+            .HasOne(f => f.Addressee)
+            .WithMany()
+            .HasForeignKey(f => f.AddresseeID)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

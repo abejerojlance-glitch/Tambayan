@@ -5,7 +5,13 @@ namespace Tambayan.Models;
 
 public class PlaceItemViewModel
 {
-    public int VenueID { get; set; }
+        // Friends
+    public FriendState FriendState { get; set; } = FriendState.None;
+    public int? FriendshipID { get; set; }
+    public int FriendCount { get; set; }
+        public int VenueID { get; set; }
+
+
     public string VenueName { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
@@ -28,7 +34,10 @@ public class ProfileViewModel
 
     public bool IsOwner { get; set; }
     public string ActiveTab { get; set; } = "visited";
-
+    // Friends
+    public FriendState FriendState { get; set; } = FriendState.None;
+    public int? FriendshipID { get; set; }
+    public int FriendCount { get; set; }
     public int CommentCount { get; set; }
     public int ReviewCount { get; set; }
 

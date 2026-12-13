@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213075251_AddProfilePlaces";
+    public override string LastMigrationId => "20261213145901_AddFriendships";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -60,6 +60,39 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("VenueID");
 
                 b.ToTable("CrowdPulses");
+            });
+
+        modelBuilder.Entity("Tambayan.Models.Friendship", b =>
+            {
+                var friendshipID = b.Property<int>("FriendshipID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(friendshipID);
+
+                b.Property<int>("AddresseeID")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("RequesterID")
+                    .HasColumnType("int");
+
+                b.Property<DateTime?>("RespondedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("FriendshipID");
+
+                b.HasIndex("AddresseeID");
+
+                b.HasIndex("RequesterID", "AddresseeID")
+                    .IsUnique();
+
+                b.ToTable("Friendships");
             });
 
         modelBuilder.Entity("Tambayan.Models.PlaceEntry", b =>
@@ -313,6 +346,25 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
 
                 b.Navigation("Venue");
+            });
+
+        modelBuilder.Entity("Tambayan.Models.Friendship", b =>
+            {
+                b.HasOne("Tambayan.Models.User", "Addressee")
+                    .WithMany()
+                    .HasForeignKey("AddresseeID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Tambayan.Models.User", "Requester")
+                    .WithMany()
+                    .HasForeignKey("RequesterID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Addressee");
+
+                b.Navigation("Requester");
             });
 
         modelBuilder.Entity("Tambayan.Models.PlaceEntry", b =>

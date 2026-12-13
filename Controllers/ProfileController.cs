@@ -80,7 +80,24 @@ public class ProfileController(ApplicationDbContext context, IWebHostEnvironment
                 ? visited.Where(v => !topIds.Contains(v.VenueID)).OrderBy(v => v.VenueName).ToList()
                 : []
         };
+        model.FriendCount = await context.Friendships.CountAsync(f =>
+            f.Status == FriendshipStatus.Accepted &&
+            (f.RequesterID == profileId || f.AddresseeID == profileId));
 
+        if (!isOwner && currentUserId > 0)
+        {
+            var link = await context.Friendships.AsNoTracking().FirstOrDefaultAsync(f =>
+                (f.RequesterID == currentUserId && f.AddresseeID == profileId) ||
+                (f.RequesterID == profileId && f.AddresseeID == currentUserId));
+
+            if (link is not null)
+            {
+                model.FriendshipID = link.FriendshipID;
+                model.FriendState = link.Status == FriendshipStatus.Accepted
+                    ? FriendState.Friends
+                    : link.RequesterID == currentUserId ? FriendState.RequestSent : FriendState.RequestReceived;
+            }
+        }
         return View(model);
     }
 
